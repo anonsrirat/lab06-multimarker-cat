@@ -1,29 +1,138 @@
 <!doctype html>
 <html lang="th">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>การ์ดแมวและการ์ดไอเท็ม</title>
+  <title>การ์ดแมว การ์ดไอเท็ม และการ์ดถังขยะ</title>
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%235fe38a'/></svg>">
   <style>
-    body { margin: 24px auto; padding: 0 16px; max-width: 980px;
-      font: 1rem system-ui, sans-serif; color: #182439; }
-    main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 24px; }
-    figure { margin: 0; }
-    figcaption { margin-bottom: 8px; font-weight: 700; }
-    img { display: block; width: 100%; height: auto; }
-    @page { size: A4 landscape; margin: 12mm; }
+    :root {
+      --gold: #ffd04e;
+      --mint: #5fe38a;
+      --ice: #6fe6ff;
+    }
+
+    body {
+      margin: 32px auto;
+      padding: 0 20px 40px;
+      max-width: 1040px;
+      font: 1rem system-ui, sans-serif;
+      color: #1a2540;
+      background: #f4f7fb;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      letter-spacing: -0.01em;
+      background: linear-gradient(100deg, #b8860b, #1f8f4e, #1c7fa8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lede {
+      margin: 0 0 22px;
+      color: #52617c;
+      font-size: 0.95rem;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: 26px;
+    }
+
+    figure {
+      margin: 0;
+      padding: 14px;
+      border-radius: 18px;
+      background: #ffffff;
+      box-shadow: 0 12px 28px rgba(28, 48, 84, 0.12);
+      border: 1px solid rgba(28, 48, 84, 0.06);
+    }
+
+    figcaption {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #12213a;
+      background: linear-gradient(120deg, rgba(255, 208, 78, 0.35), rgba(95, 227, 138, 0.35));
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+    }
+
+    .footnote {
+      margin: 26px 0 0;
+      font-size: 0.82rem;
+      color: #6b7a94;
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 12mm;
+    }
+
     @media print {
-      body { margin: 0; padding: 0; }
-      h1, p { display: none; }
-      main { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
-      figure { break-inside: avoid; }
-      img { max-width: 100%; max-height: 140mm; width: auto; height: auto; }
+      body {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+      }
+
+      h1,
+      .lede,
+      .footnote {
+        display: none;
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8mm;
+      }
+
+      figure {
+        break-inside: avoid;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      figcaption {
+        padding: 0;
+        background: none;
+        font-size: 0.72rem;
+      }
+
+      img {
+        max-width: 100%;
+        max-height: 120mm;
+        width: auto;
+        height: auto;
+        border-radius: 0;
+      }
     }
   </style>
 </head>
+
 <body>
-  <h1>การ์ดแมวและการ์ดไอเท็ม</h1>
-  <p>เปิดหน้านี้บนอีกจอหรือพิมพ์แล้วตัดแยกสองใบ ใช้แผ่นกระดาษบังทีละใบเพื่อทดสอบ</p>
+  <h1>การ์ดแมว การ์ดไอเท็ม และการ์ดถังขยะ</h1>
+  <p class="lede">เปิดหน้านี้บนอีกจอหรือพิมพ์แล้วตัดแยกสามใบ ใช้แผ่นกระดาษบังทีละใบเพื่อทดสอบ</p>
   <main>
     <figure>
       <figcaption>ใบที่ 1 · แมว</figcaption>
@@ -33,6 +142,12 @@
       <figcaption>ใบที่ 2 · ไอเท็มปลา</figcaption>
       <img src="assets/item-card.png" alt="ภาพเป้าหมายสำหรับการ์ดไอเท็มปลา">
     </figure>
+    <figure>
+      <figcaption>ใบที่ 3 · ถังขยะ</figcaption>
+      <img src="assets/bin.png" alt="ภาพเป้าหมายสำหรับการ์ดถังขยะ">
+    </figure>
   </main>
+  <p class="footnote">พิมพ์แบบ A4 แนวนอน (Layout ของเบราว์เซอร์จะจัดให้สามใบเรียงกันพอดี)</p>
 </body>
+
 </html>

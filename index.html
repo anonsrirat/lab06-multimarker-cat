@@ -1,35 +1,226 @@
 <!doctype html>
 <html lang="th">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>แมว AR กับการ์ดไอเท็ม</title>
+  <title>แมว AR · ถังขยะวิเศษ</title>
+  <!-- ไอคอนหน้าเว็บแบบ inline (กันเบราว์เซอร์ยิงหา favicon.ico แล้วได้ 404) -->
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23ffd04e'/><circle cx='32' cy='30' r='13' fill='%23182234'/><circle cx='22' cy='20' r='7' fill='%23182234'/><circle cx='42' cy='20' r='7' fill='%23182234'/></svg>">
   <!-- โหลดตามลำดับ A-Frame สร้างฉาก 3D, MindAR ติดตามภาพ และ aframe-extras เล่นคลิปใน GLB -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.2.0/dist/aframe-extras.loaders.min.js"></script>
   <style>
-    body { margin: 0; font: 1rem system-ui, sans-serif; }
-    .hud { position: fixed; inset: 12px 12px auto; z-index: 3; padding: 12px 16px;
-      border-radius: 12px; color: white; background: #182439eb; pointer-events: none; }
-    h1 { margin: 0 0 6px; font-size: 1.15rem; }
-    p { margin: 4px 0; }
-    .powered { color: #ffe28b; }
+    :root {
+      --gold: #ffd04e;
+      --amber: #ffb547;
+      --mint: #5fe38a;
+      --ice: #6fe6ff;
+      --ink: #0b1220;
+    }
+
+    body {
+      margin: 0;
+      font: 1rem system-ui, sans-serif;
+      background: var(--ink);
+    }
+
+    /* ---------- HUD กระจกฝ้า + แถบสีด้านบน ---------- */
+    .hud {
+      position: fixed;
+      inset: 12px 12px auto;
+      z-index: 3;
+      padding: 14px 16px 12px;
+      border-radius: 16px;
+      color: #eaf2ff;
+      background: linear-gradient(160deg, rgba(20, 28, 44, 0.93), rgba(11, 18, 32, 0.85));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(12px) saturate(140%);
+      pointer-events: none;
+    }
+
+    .hud::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 0;
+      height: 3px;
+      border-radius: 0 0 8px 8px;
+      background: linear-gradient(90deg, var(--gold), var(--mint), var(--ice));
+      background-size: 220% 100%;
+      opacity: 0.95;
+      animation: sheen 7s linear infinite;
+    }
+
+    @keyframes sheen {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      100% {
+        background-position: 220% 50%;
+      }
+    }
+
+    .hud-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #0b1220;
+      background: linear-gradient(120deg, var(--gold), var(--mint));
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: 0.01em;
+    }
+
+    /* ---------- ชิปสถานะการ์ด ---------- */
+    .chips {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 8px;
+      padding: 0;
+    }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: #9fb0c9;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: color 0.3s ease, background 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+    }
+
+    .chip b {
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3b4a63;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .chip.on {
+      color: #f2fbff;
+      background: rgba(95, 227, 138, 0.13);
+      border-color: rgba(95, 227, 138, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .chip.on .dot {
+      background: var(--mint);
+      box-shadow: 0 0 11px var(--mint);
+      animation: dotPulse 1.9s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+      0%,
+      100% {
+        box-shadow: 0 0 8px var(--mint);
+      }
+
+      50% {
+        box-shadow: 0 0 18px var(--mint);
+      }
+    }
+
+    /* ---------- ข้อความสถานะ ---------- */
+    #message {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: #d3e1f4;
+      transition: color 0.3s ease;
+    }
+
+    #message.powered {
+      color: #ffe28b;
+      text-shadow: 0 0 16px rgba(255, 208, 78, 0.55);
+    }
+
+    #message.smoking {
+      color: #a8f7bd;
+      text-shadow: 0 0 16px rgba(95, 227, 138, 0.55);
+    }
+
+    #message.combo {
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--gold), var(--mint), var(--ice));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+      filter: drop-shadow(0 0 12px rgba(111, 230, 255, 0.35));
+    }
+
+    /* ---------- คำใบ้ล่างจอ ---------- */
+    .hint {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      margin: 0;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      color: #c4d2e6;
+      background: rgba(9, 15, 26, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      z-index: 3;
+      pointer-events: none;
+    }
   </style>
 </head>
+
 <body>
   <header class="hud">
-    <h1>แมว AR กับการ์ดไอเท็ม</h1>
-    <!-- app.js ใช้ id ทั้งสามด้านล่างเพื่ออัปเดตสถานะการ์ดและข้อความบนจอ -->
-    <p>แมว <b id="cat-status">ยังไม่พบ</b> · ไอเท็ม <b id="item-status">ยังไม่พบ</b></p>
+    <div class="hud-head">
+      <span class="tag">AR Lab 06</span>
+      <h1>แมว AR · ถังขยะวิเศษ</h1>
+    </div>
+    <!-- app.js ใช้ id ของแต่ละชิปเพื่อเปลี่ยนสถานะการ์ดและไฮไลต์สี -->
+    <ul class="chips">
+      <li id="chip-cat" class="chip"><span class="dot"></span>แมว <b id="cat-status">ยังไม่พบ</b></li>
+      <li id="chip-item" class="chip"><span class="dot"></span>ไอเท็ม <b id="item-status">ยังไม่พบ</b></li>
+      <li id="chip-bin" class="chip"><span class="dot"></span>ถังขยะ <b id="bin-status">ยังไม่พบ</b></li>
+    </ul>
     <p id="message" role="status" aria-live="polite">กำลังเปิดกล้อง…</p>
   </header>
+  <p class="hint">แตะจอเพื่อหมุนแมว · ส่องครบสามใบเพื่อคอมโบ</p>
 
-  <!-- imageTargetSrc ชี้ไปที่ไฟล์ .mind ที่คอมไพล์ภาพทั้งสองใบไว้ด้วยกัน
-       maxTrack: 2 ให้ MindAR ติดตามสองใบพร้อมกันได้ ส่วนเงื่อนไขให้พลังอยู่ใน app.js -->
-  <a-scene mindar-image="imageTargetSrc: assets/cat-and-item.mind; maxTrack: 2"
-           color-space="sRGB" renderer="colorManagement: true"
-           vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+  <!-- imageTargetSrc ชี้ไปที่ไฟล์ .mind ที่คอมไพล์ภาพทั้งสามใบไว้ด้วยกัน
+       (ลำดับในไฟล์: 0 = แมว, 1 = ไอเท็ม, 2 = ถังขยะ)
+       maxTrack: 3 ให้ MindAR ติดตามสามใบพร้อมกันได้ ส่วนเงื่อนไขเอฟเฟกต์อยู่ใน app.js -->
+  <a-scene mindar-image="imageTargetSrc: assets/cat-and-item.mind; maxTrack: 3" color-space="sRGB"
+    renderer="colorManagement: true; antialias: true" vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
     <!-- เตรียมไฟล์โมเดล GLB ไว้ให้ a-gltf-model เรียกผ่าน src="#cat-model" -->
     <a-assets>
       <a-asset-item id="cat-model" src="assets/cat.glb"></a-asset-item>
@@ -40,29 +231,62 @@
     <a-light type="ambient" intensity="0.7"></a-light>
     <a-light type="directional" intensity="1.2" position="0.5 1 1.5"></a-light>
 
-    <!-- targetIndex: 0 คือภาพแรกที่คอมไพล์ การ์ดแมวเป็นจุดยึดของโมเดลและวงแหวน
+    <!-- targetIndex: 0 คือภาพแรกที่คอมไพล์ การ์ดแมวเป็นจุดยึดของโมเดล วงแหวน และเอฟเฟกต์ทั้งหมด
          app.js ฟัง targetFound และ targetLost ของการ์ดใบนี้ผ่าน id="cat-target" -->
     <a-entity id="cat-target" mindar-image-target="targetIndex: 0">
+      <!-- วงแสงนุ่มด้านหลังแมว เปลี่ยนสีทอง/เขียวตามเอฟเฟกต์ที่ทำงานอยู่ -->
+      <a-entity id="cat-halo" position="0 -0.05 -0.14"
+        halo-glow="active: false; color: #ffd04e; opacity: 0.34"></a-entity>
+
       <!-- app.js ขยับกลุ่มนี้ขึ้นลง ให้แมวและวงแหวนเคลื่อนพร้อมกันบนการ์ด -->
       <a-entity id="cat-motion">
         <!-- position วางแมวเทียบกับจุดยึด, scale ย่อโมเดล และ idle คือคลิปที่เล่นวน -->
-        <a-gltf-model src="#cat-model" position="0 -0.3 0" scale="0.5 0.5 0.5"
-                      animation-mixer="clip: idle; loop: repeat"></a-gltf-model>
-        <!-- วงแหวนเริ่มซ่อนอยู่ app.js แสดงเฉพาะตอนแมวได้พลัง -->
-        <a-ring id="power-ring" visible="false" position="0 0 0.025"
-                radius-inner="0.35" radius-outer="0.41"
-                material="shader: flat; color: #ffd04e; side: double"></a-ring>
+        <a-gltf-model id="cat-model-entity" src="#cat-model" position="0 -0.3 0" scale="0.5 0.5 0.5"
+          animation-mixer="clip: idle; loop: repeat"></a-gltf-model>
+        <!-- วงแหวนทองบางเป็นกรอบหลัก เริ่มซ่อนอยู่ app.js แสดงเฉพาะตอนแมวได้พลัง -->
+        <a-ring id="power-ring" visible="false" position="0 0 0.02" radius-inner="0.392" radius-outer="0.409"
+          material="shader: flat; color: #ffd04e; side: double; transparent: true; opacity: 0.95"></a-ring>
+        <!-- วงแหวนชั้นนอกสีฟ้าบางกว่า เพิ่มความรู้สึกเป็นพอร์ทัล -->
+        <a-ring id="power-ring-2" visible="false" position="0 0 0.02" radius-inner="0.452" radius-outer="0.457"
+          material="shader: flat; color: #6fe6ff; side: double; transparent: true; opacity: 0.7"></a-ring>
+        <!-- ขีดบอกองศารอบวงแหวน หมุนช้าๆ ด้วยคอมโพเนนต์ orbit-ticks -->
+        <a-entity id="ring-ticks" visible="false"
+          orbit-ticks="count: 18; radius: 0.5; size: 0.03; color: #ffd04e"></a-entity>
       </a-entity>
+
+      <!-- ควันเขียวสองชั้น: ชั้นเบาบางลอยเร็วกว่า อีกชั้นใหญ่และช้ากว่าให้ดูมีมวล
+           ยังไม่ทำงานจนกว่า app.js จะเปิด property active (ต้องเห็นแมว + ถังขยะพร้อมกัน) -->
+      <a-entity id="cat-smoke" position="0 0.1 0" green-smoke="active: false"></a-entity>
+      <a-entity id="cat-smoke-heavy" position="0 0.12 0"
+        green-smoke="active: false; count: 12; size: 0.28; speed: 0.22; opacity: 0.1; rise: 0.7; spread: 0.2"></a-entity>
+
+      <!-- คอนเฟตตีฉลองตอนส่องครบสามใบ (ยิงครั้งเดียวตอนเข้าเงื่อนไข) -->
+      <a-entity id="combo-burst" position="0 0.16 0" combo-burst="active: false"></a-entity>
     </a-entity>
 
-    <!-- targetIndex: 1 คือภาพที่สอง เพชรช่วยให้เห็นว่าระบบจับการ์ดปลาได้แล้ว
-         app.js ฟังเหตุการณ์ของการ์ดใบนี้ผ่าน id="item-target" -->
+    <!-- targetIndex: 1 คือภาพที่สอง เพชรช่วยให้เห็นว่าระบบจับการ์ดปลาได้แล้ว -->
     <a-entity id="item-target" mindar-image-target="targetIndex: 1">
-      <a-octahedron radius="0.12" position="0 0 0.12"
-                    material="shader: flat; color: #ffb547"></a-octahedron>
+      <a-entity id="item-halo" position="0 0 0.04"
+        halo-glow="active: true; color: #ffb547; radius: 0.3; opacity: 0.5; speed: 0.9"></a-entity>
+      <a-entity position="0 0.12 0.12"
+        sparkle-field="color: #ffd98a; count: 16; radius: 0.2; height: 0.18; size: 0.045"></a-entity>
+      <a-octahedron id="item-gem" radius="0.12" position="0 0 0.12" material="shader: flat; color: #ffb547"
+        animation="property: rotation; to: 0 360 0; dur: 5200; loop: true; easing: linear"></a-octahedron>
+    </a-entity>
+
+    <!-- targetIndex: 2 คือภาพที่สาม (การ์ดถังขยะ) ทำหน้าที่เป็นตัวกระตุ้น ไม่ได้แสดงโมเดลของตัวเอง
+         จุดสีเขียวบนการ์ดและการวิบวับมีไว้ยืนยันว่าระบบจับใบนี้ได้แล้ว -->
+    <a-entity id="bin-target" mindar-image-target="targetIndex: 2">
+      <a-entity id="bin-halo" position="0 0.04 -0.03"
+        halo-glow="active: true; color: #5fe38a; radius: 0.26; opacity: 0.45; speed: 1.4"></a-entity>
+      <a-entity position="0 0.1 0"
+        sparkle-field="color: #a4f5b8; count: 14; radius: 0.17; height: 0.16; size: 0.042"></a-entity>
+      <a-circle radius="0.14" rotation="-90 0 0" position="0 0.002 0"
+        material="shader: flat; color: #4fbf67; opacity: 0.4; transparent: true"></a-circle>
     </a-entity>
   </a-scene>
-  <!-- โหลดหลังประกาศองค์ประกอบทั้งหมด app.js จึงหา id ได้และเชื่อมเหตุการณ์กับเงื่อนไข TODO -->
+  <!-- โหลดหลังประกาศองค์ประกอบทั้งหมด app.js จึงหา id ได้และเชื่อมเหตุการณ์การ์ดกับเอฟเฟกต์ -->
   <script src="app.js"></script>
 </body>
+
 </html>
